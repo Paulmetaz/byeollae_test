@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>별내역 취향 찾기 테스트 🌸</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Gowun Dodum & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            roseMain: '#ff0745',
+            roseSoft: '#ff5c85',
+            roseLight: '#ffe4ec',
+            roseBg: '#fff5f7',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+            serif: ['"Gowun Dodum"', 'serif'],
+          },
+          boxShadow: {
+            card: '0 12px 32px -8px rgba(255, 7, 69, 0.12), 0 4px 12px -4px rgba(0, 0, 0, 0.04)',
+            btn: '0 8px 20px -4px rgba(255, 7, 69, 0.35)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: linear-gradient(180deg, #fff5f7 0%, #ffffff 55%, #fff5f7 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #2d2427;
+    }
+
+    .font-title {
+      font-family: 'Gowun Dodum', serif;
+    }
+
+    /* Falling Petals Animation */
+    .petal-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .petal {
+      position: absolute;
+      top: -10%;
+      background: radial-gradient(circle at 30% 30%, #ffd1dc, #ff5c85);
+      border-radius: 150% 0 150% 0;
+      opacity: 0.45;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.5;
+      }
+      90% {
+        opacity: 0.4;
+      }
+      100% {
+        transform: translateY(110vh) translateX(80px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Smooth View Transitions */
+    .fade-in {
+      animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Bloom Pulse for Flower Icon */
+    .bloom-pulse {
+      animation: bloom 2.6s ease-in-out infinite;
+    }
+
+    @keyframes bloom {
+      0%, 100% {
+        transform: scale(1) rotate(0deg);
+      }
+      50% {
+        transform: scale(1.06) rotate(3deg);
+      }
+    }
+
+    /* Custom Scrollbar for Modal */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #fff5f7;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #ffb3c6;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-roseLight selection:text-roseMain">
+  <!-- Background Falling Petals -->
+  <div id="petal-container" class="petal-container" aria-hidden="true"></div>
+
+  <!-- Toast Notification (Replaces alert) -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-4">
+    <div class="bg-[#2d2427]/95 text-white text-sm font-medium px-5 py-3 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
+      <span class="text-roseSoft">🌸</span>
+      <span id="toast-msg">복사되었습니다!</span>
+    </div>
+  </div>
+
+  <!-- Main App Container -->
+  <main class="relative z-10 max-w-2xl mx-auto px-4 py-8 sm:py-12 min-h-screen flex flex-col justify-center">
+
+    <!-- ==================== 1. INTRO VIEW ==================== -->
+    <section id="view-intro" class="fade-in">
+      <div class="bg-white/90 backdrop-blur-md rounded-3xl shadow-card border border-roseLight p-7 sm:p-10 text-center">
+        <!-- Badge -->
+        <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-roseLight text-roseMain text-xs font-semibold tracking-wide mb-6">
+          <span>✨</span>
+          <span>별내역 맛집 &amp; 카페 코스 추천</span>
+        </div>
+
+        <!-- Custom SVG Flower Illustration -->
+        <div class="w-32 h-32 mx-auto mb-6 bloom-pulse">
+          <svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full drop-shadow-sm">
+            <circle cx="80" cy="80" r="72" fill="#FFF5F7" />
+            <path d="M80 26C95 26 104 45 96 62C88 79 72 79 64 62C56 45 65 26 80 26Z" fill="#FF0745" fill-opacity="0.9"/>
+            <path d="M131 63C136 77 121 91 103 89C85 87 80 72 93 59C106 46 126 49 131 63Z" fill="#FF5C85" fill-opacity="0.9"/>
+            <path d="M112 124C100 133 82 124 78 106C74 88 87 78 104 86C121 94 124 115 112 124Z" fill="#FF0745" fill-opacity="0.85"/>
+            <path d="M48 124C36 115 39 94 56 86C73 78 86 88 82 106C78 124 60 133 48 124Z" fill="#FF5C85" fill-opacity="0.9"/>
+            <path d="M29 63C34 49 54 46 67 59C80 72 75 87 57 89C39 91 24 77 29 63Z" fill="#FF0745" fill-opacity="0.9"/>
+            <circle cx="80" cy="80" r="18" fill="#FFE4EC"/>
+            <circle cx="80" cy="80" r="11" fill="#FFB703"/>
+            <circle cx="76" cy="76" r="2.5" fill="#FFFFFF" fill-opacity="0.8"/>
+          </svg>
+        </div>
+
+        <h1 class="font-title text-2xl sm:text-3xl font-bold text-gray-900 leading-snug mb-3">
+          별내역 취향 찾기<br class="sm:hidden" /> 플라워 테스트 🌸
+        </h1>
+        <p class="text-sm sm:text-base text-gray-600 mb-8 leading-relaxed">
+          5가지 가벼운 질문으로 알아보는<br />
+          나만의 <span class="text-roseMain font-semibold">별내역 식사 &amp; 카페</span> 코스
+        </p>
+
+        <!-- Start Button -->
+        <button
+          onclick="startQuiz()"
+          class="w-full sm:w-auto sm:min-w-[260px] bg-roseMain hover:bg-[#e0063d] text-white font-semibold text-base sm:text-lg py-4 px-8 rounded-2xl shadow-btn transition-all duration-200 active:scale-95 flex items-center justify-center gap-2 mx-auto"
+        >
+          <span>꽃피우기 시작하기</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        </button>
+
+        <!-- Quick Info -->
+        <div class="mt-6 pt-5 border-t border-roseLight/70 flex items-center justify-center gap-4 text-xs text-gray-500">
+          <span>📍 별내역 인근 엄선 13곳</span>
+          <span>•</span>
+          <span>🗺️ 구글 지도 연동</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. QUIZ VIEW ==================== -->
+    <section id="view-quiz" class="hidden fade-in">
+      <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-card border border-roseLight p-6 sm:p-9">
+        <!-- Blooming Progress Bar -->
+        <div class="mb-7">
+          <div class="flex items-center justify-between text-xs font-semibold text-roseMain mb-2">
+            <span id="quiz-step-label">Q1 / 5</span>
+            <span id="quiz-bloom-text">🌱 꽃봉오리가 맺혔어요</span>
+          </div>
+          <div class="relative w-full h-3 bg-roseLight rounded-full overflow-hidden">
+            <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-roseSoft to-roseMain rounded-full transition-all duration-500 ease-out" style="width: 20%"></div>
+          </div>
+          <!-- Mini Flower Steps -->
+          <div class="flex justify-between mt-2 px-1 text-base select-none">
+            <span id="step-icon-0" class="transition-transform duration-300">🌱</span>
+            <span id="step-icon-1" class="opacity-35 transition-transform duration-300">🌷</span>
+            <span id="step-icon-2" class="opacity-35 transition-transform duration-300">🌸</span>
+            <span id="step-icon-3" class="opacity-35 transition-transform duration-300">🌺</span>
+            <span id="step-icon-4" class="opacity-35 transition-transform duration-300">💐</span>
+          </div>
+        </div>
+
+        <!-- Question Text -->
+        <div class="mb-7 min-h-[76px] flex flex-col justify-center">
+          <h2 id="quiz-question" class="font-title text-xl sm:text-2xl font-bold text-gray-900 leading-snug">
+            질문이 여기에 표시됩니다.
+          </h2>
+        </div>
+
+        <!-- Answer Options -->
+        <div id="quiz-options" class="space-y-3.5">
+          <!-- Injected by JS -->
+        </div>
+
+        <!-- Back Button -->
+        <div class="mt-7 flex justify-between items-center">
+          <button
+            id="btn-prev"
+            onclick="prevQuestion()"
+            class="text-xs sm:text-sm text-gray-400 hover:text-roseMain font-medium px-3 py-2 rounded-xl transition-colors flex items-center gap-1"
+          >
+            ← 이전 질문
+          </button>
+          <span class="text-xs text-gray-400">지금 끌리는 대로 가볍게 골라보세요!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. LOADING VIEW ==================== -->
+    <section id="view-loading" class="hidden fade-in">
+      <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-card border border-roseLight p-10 text-center">
+        <div class="w-20 h-20 mx-auto mb-5 relative flex items-center justify-center">
+          <div class="absolute inset-0 rounded-full border-4 border-roseLight border-t-roseMain animate-spin"></div>
+          <span class="text-3xl">🌸</span>
+        </div>
+        <h3 class="font-title text-xl font-bold text-gray-900 mb-2">나만의 별내역 취향을 분석 중이에요...</h3>
+        <p class="text-sm text-gray-500">별내역 근처 찰떡 식당과 카페를 매칭하고 있어요!</p>
+      </div>
+    </section>
+
+    <!-- ==================== 4. RESULT VIEW ==================== -->
+    <section id="view-result" class="hidden fade-in space-y-6">
+
+      <!-- Result Type Hero Card -->
+      <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-card border border-roseLight p-6 sm:p-8 text-center relative overflow-hidden">
+        <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-roseLight text-roseMain text-xs font-bold mb-4">
+          <span>💐</span>
+          <span>나의 별내역 취향 결과</span>
+        </div>
+
+        <!-- Result Flower Illustration -->
+        <div id="result-svg" class="w-28 h-28 mx-auto mb-4 bloom-pulse"></div>
+
+        <p id="result-subtitle" class="text-xs sm:text-sm font-semibold text-roseSoft mb-1"></p>
+        <h2 id="result-title" class="font-title text-2xl sm:text-3xl font-bold text-gray-900 mb-3"></h2>
+        <p id="result-desc" class="text-sm sm:text-base text-gray-600 leading-relaxed max-w-md mx-auto bg-roseBg/80 rounded-2xl p-4 border border-roseLight/70"></p>
+      </div>
+
+      <!-- Recommended Course Cards (1st Restaurant & 2nd Cafe) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- 1st Course: Restaurant -->
+        <div class="bg-white rounded-3xl shadow-card border border-roseLight p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-3 py-1 rounded-full bg-roseMain text-white text-xs font-bold">1차 추천 식당</span>
+              <span id="res-rating" class="text-xs font-semibold text-amber-500"></span>
+            </div>
+            <h3 id="res-name" class="font-title text-xl font-bold text-gray-900 mb-1.5"></h3>
+            <div id="res-tags" class="flex flex-wrap gap-1.5 mb-3"></div>
+            <p id="res-reason" class="text-xs sm:text-sm text-gray-600 bg-roseBg rounded-xl p-3 mb-3 leading-relaxed"></p>
+            <div class="space-y-1.5 text-xs text-gray-500 mb-4">
+              <p class="flex items-start gap-1.5"><span>📍</span><span id="res-address"></span></p>
+              <p class="flex items-start gap-1.5"><span>🕒</span><span id="res-hours"></span></p>
+              <p class="flex items-start gap-1.5"><span>🚶</span><span id="res-distance"></span></p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <a id="res-map-link" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 text-center bg-roseLight hover:bg-[#ffd1df] text-roseMain font-semibold text-xs py-2.5 px-3 rounded-xl transition-colors">
+              구글 지도에서 열기 ↗
+            </a>
+            <button onclick="switchMapTab('restaurant')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs py-2.5 px-3 rounded-xl transition-colors">
+              지도 보기
+            </button>
+          </div>
+        </div>
+
+        <!-- 2nd Course: Cafe -->
+        <div class="bg-white rounded-3xl shadow-card border border-roseLight p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-3 py-1 rounded-full bg-roseSoft text-white text-xs font-bold">2차 추천 카페</span>
+              <span id="cafe-badge" class="text-xs font-semibold"></span>
+            </div>
+            <h3 id="cafe-name" class="font-title text-xl font-bold text-gray-900 mb-1.5"></h3>
+            <div id="cafe-tags" class="flex flex-wrap gap-1.5 mb-3"></div>
+            <p id="cafe-reason" class="text-xs sm:text-sm text-gray-600 bg-roseBg rounded-xl p-3 mb-3 leading-relaxed"></p>
+            <div class="space-y-1.5 text-xs text-gray-500 mb-4">
+              <p class="flex items-start gap-1.5"><span>📍</span><span id="cafe-address"></span></p>
+              <p class="flex items-start gap-1.5"><span>🕒</span><span id="cafe-hours"></span></p>
+              <p class="flex items-start gap-1.5"><span>🚶</span><span id="cafe-distance"></span></p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <a id="cafe-map-link" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 text-center bg-roseLight hover:bg-[#ffd1df] text-roseMain font-semibold text-xs py-2.5 px-3 rounded-xl transition-colors">
+              구글 지도에서 열기 ↗
+            </a>
+            <button onclick="switchMapTab('cafe')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs py-2.5 px-3 rounded-xl transition-colors">
+              지도 보기
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Google Maps Section -->
+      <div id="map-section" class="bg-white rounded-3xl shadow-card border border-roseLight p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <h3 class="font-title text-lg font-bold text-gray-900 flex items-center gap-2">
+            <span>🗺️</span>
+            <span>별내역 코스 지도 미리보기</span>
+          </h3>
+          <!-- Map Switch Tabs -->
+          <div class="flex bg-roseBg p-1 rounded-xl gap-1">
+            <button id="tab-restaurant" onclick="switchMapTab('restaurant')" class="flex-1 sm:flex-none text-xs font-semibold px-3 py-2 rounded-lg transition-all">
+              1차 식당 위치
+            </button>
+            <button id="tab-cafe" onclick="switchMapTab('cafe')" class="flex-1 sm:flex-none text-xs font-semibold px-3 py-2 rounded-lg transition-all">
+              2차 카페 위치
+            </button>
+            <button id="tab-station" onclick="switchMapTab('station')" class="flex-1 sm:flex-none text-xs font-semibold px-3 py-2 rounded-lg transition-all">
+              별내역 기준
+            </button>
+          </div>
+        </div>
+
+        <!-- Map Iframe -->
+        <div class="w-full h-64 sm:h-72 rounded-2xl overflow-hidden border border-roseLight bg-gray-50 relative">
+          <iframe
+            id="google-map-iframe"
+            class="w-full h-full border-0"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            src=""
+            title="별내역 식사 및 카페 코스 지도"
+          ></iframe>
+        </div>
+        <p id="map-caption" class="text-xs text-gray-500 mt-2.5 text-center"></p>
+      </div>
+
+      <!-- Browse All Places Button -->
+      <div class="bg-white/90 rounded-3xl shadow-card border border-roseLight p-5 text-center">
+        <p class="text-xs sm:text-sm text-gray-600 mb-3">다른 별내역 맛집·카페 후보도 궁금하다면?</p>
+        <button
+          onclick="openAllPlacesModal()"
+          class="w-full sm:w-auto bg-white hover:bg-roseBg text-roseMain border-2 border-roseMain font-semibold text-sm py-3 px-6 rounded-2xl transition-all active:scale-95"
+        >
+          🍽️ 전체 후보 13곳 구경하고 코스 바꾸기
+        </button>
+      </div>
+
+      <!-- Share & Retry Actions -->
+      <div class="bg-white/95 rounded-3xl shadow-card border border-roseLight p-5 sm:p-6 space-y-3">
+        <h4 class="font-title text-base font-bold text-gray-900 text-center mb-2">💌 결과 공유하기</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            onclick="copyResultText()"
+            class="w-full bg-roseMain hover:bg-[#e0063d] text-white font-semibold text-sm py-3.5 px-4 rounded-2xl shadow-btn transition-all active:scale-95 flex items-center justify-center gap-2"
+          >
+            <span>📋</span>
+            <span>결과 텍스트 복사해서 보내기</span>
+          </button>
+          <button
+            onclick="copyResultLink()"
+            class="w-full bg-roseLight hover:bg-[#ffd1df] text-roseMain font-semibold text-sm py-3.5 px-4 rounded-2xl transition-all active:scale-95 flex items-center justify-center gap-2"
+          >
+            <span>🔗</span>
+            <span>결과 링크 복사하기</span>
+          </button>
+        </div>
+        <button
+          id="btn-restart"
+          onclick="restartQuiz()"
+          class="w-full bg-gray-100 hover:bg-gray-200 text-gray-600 font-semibold text-sm py-3 px-4 rounded-2xl transition-all active:scale-95"
+        >
+          🔄 다시 테스트하기
+        </button>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-8 text-center text-xs text-gray-400">
+      Made with 🌸 별내역에서 즐기는 기분 좋은 식사 &amp; 티타임
+    </footer>
+  </main>
+
+  <!-- ==================== MODAL: ALL PLACES ==================== -->
+  <div id="modal-places" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl w-full max-w-xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden fade-in">
+      <!-- Modal Header -->
+      <div class="p-5 border-b border-roseLight flex items-center justify-between bg-roseBg/60">
+        <div>
+          <h3 class="font-title text-lg font-bold text-gray-900">🌸 별내역 전체 후보 리스트</h3>
+          <p class="text-xs text-gray-500">클릭하면 내 코스로 바로 변경하고 지도에서 볼 수 있어요!</p>
+        </div>
+        <button onclick="closeAllPlacesModal()" class="w-9 h-9 rounded-full bg-white text-gray-500 hover:text-roseMain flex items-center justify-center shadow-sm text-lg font-bold">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Filter Tabs -->
+      <div class="flex border-b border-roseLight px-5 pt-3 gap-4 text-sm font-semibold">
+        <button id="modal-tab-res" onclick="renderModalList('restaurant')" class="pb-2.5 border-b-2 border-roseMain text-roseMain">
+          🍽️ 식당 (7곳)
+        </button>
+        <button id="modal-tab-cafe" onclick="renderModalList('cafe')" class="pb-2.5 border-b-2 border-transparent text-gray-400 hover:text-gray-600">
+          ☕ 카페 (6곳)
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div id="modal-list-body" class="p-5 overflow-y-auto space-y-3">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // ==================== 1. DATABASE ====================
+    const RESTAURANTS = [
+      {
+        id: 'onrigo',
+        name: '온리고 별내점',
+        address: '경기도 남양주시 별내1로 6 힐스테이트 1F',
+        hours: '매일 09:30 ~ 21:00',
+        distance: '별내역 도보 3분 (초역세권)',
+        rating: '★ 4.9',
+        tags: ['#초역세권', '#감각적브런치', '#깔끔한다이닝'],
+        reason: '별내역 바로 앞 깔끔하고 세련된 공간에서 실패 없는 브런치·다이닝을 즐기며 오붓하게 대화하기 좋아요.',
+        mapQuery: '온리고 별내점 경기도 남양주시 별내1로 6',
+        scores: { mood: 'rose', food: 'western', vibe: 'quiet', walk: 'near' }
+      },
+      {
+        id: 'jutaekga',
+        name: '주택가파스타',
+        address: '경기도 남양주시 별내중앙로 10 아이파크 스위트 236호',
+        hours: '별내역 인근 운영 (방문 전 확인 권장)',
+        distance: '별내역 바로 앞 도보 3~4분',
+        rating: '★ 추천',
+        tags: ['#파스타맛집', '#아늑한무드', '#초역세권'],
+        reason: '별내역 바로 앞에서 아늑하고 정겨운 분위기로 맛있는 파스타를 나누며 편안하게 대화하기 딱이에요.',
+        mapQuery: '주택가파스타 경기도 남양주시 별내중앙로 10',
+        scores: { mood: 'peony', food: 'western', vibe: 'quiet', walk: 'near' }
+      },
+      {
+        id: 'europe',
+        name: '유럽식당',
+        address: '경기도 남양주시 별내동 1008 센타프라자 112호',
+        hours: '화~일 11:00 ~ 22:00 (월요일 휴무)',
+        distance: '별내역에서 가볍게 산책하며 이동',
+        rating: '★ 4.8',
+        tags: ['#로맨틱다이닝', '#유러피안', '#파스타'],
+        reason: '감성적인 유럽 무드가 물씬 풍기는 공간! 우아한 분위기 속에서 기분 좋은 식사 시간을 보내기에 최고예요.',
+        mapQuery: '유럽식당 경기도 남양주시 별내동 1008',
+        scores: { mood: 'rose', food: 'western', vibe: 'quiet', walk: 'walk' }
+      },
+      {
+        id: 'stay564',
+        name: '스테이564',
+        address: '경기도 남양주시 별내중앙로 56-4',
+        hours: '11:30 ~ 22:00 (브레이크타임 확인 권장)',
+        distance: '별내역 도보 5분',
+        rating: '★ 4.7',
+        tags: ['#감성다이닝', '#분위기맛집', '#플레이팅'],
+        reason: '감각적인 인테리어와 예쁜 플레이팅 덕분에 머무는 내내 기분이 좋아지는 별내역 대표 감성 식당이에요.',
+        mapQuery: '스테이564 경기도 남양주시 별내중앙로 56-4',
+        scores: { mood: 'ranunculus', food: 'western', vibe: 'quiet', walk: 'near' }
+      },
+      {
+        id: 'hoshizora',
+        name: '호시조라',
+        address: '경기도 남양주시 별내중앙로 26 2층',
+        hours: '17:00 ~ 01:00 (방문 전 확인 권장)',
+        distance: '별내역 도보 4분',
+        rating: '★ 4.7',
+        tags: ['#감성일식', '#아늑한조명', '#가벼운한잔'],
+        reason: '은은한 조명과 감성적인 일본식 분위기 속에서 맛있는 요리와 함께 자연스럽게 대화가 이어지는 곳이에요.',
+        mapQuery: '호시조라 경기도 남양주시 별내중앙로 26',
+        scores: { mood: 'daisy', food: 'asian', vibe: 'lively', walk: 'near' }
+      },
+      {
+        id: 'chaedo',
+        name: '채도',
+        address: '경기도 남양주시 별내중앙로 30',
+        hours: '17:00 ~ 24:00 (방문 전 확인 권장)',
+        distance: '별내역 도보 4분',
+        rating: '★ 4.8',
+        tags: ['#트렌디요리주점', '#무드만점', '#세련된공간'],
+        reason: '남들 다 가는 뻔한 곳 대신 세련되고 힙한 무드의 공간에서 감각적인 요리를 즐기고 싶을 때 딱이에요.',
+        mapQuery: '채도 경기도 남양주시 별내중앙로 30',
+        scores: { mood: 'ranunculus', food: 'asian', vibe: 'lively', walk: 'near' }
+      },
+      {
+        id: 'hyangmi',
+        name: '향미숯불양꼬치',
+        address: '경기도 남양주시 별내중앙로 10 아이파크 스위트',
+        hours: '15:00 ~ 23:30 (방문 전 확인 권장)',
+        distance: '별내역 도보 3분 (초역세권)',
+        rating: '★ 4.6',
+        tags: ['#숯불향가득', '#유쾌한분위기', '#미식픽'],
+        reason: '격식 없이 맛있는 숯불 양꼬치를 구워 먹으며 자연스럽게 웃고 떠들기 좋은 유쾌한 미식 코스예요.',
+        mapQuery: '향미숯불양꼬치 경기도 남양주시 별내중앙로 10',
+        scores: { mood: 'daisy', food: 'asian', vibe: 'lively', walk: 'near' }
+      }
+    ];
+
+    const CAFES = [
+      {
+        id: 'whiperneti',
+        name: '휘뻬흐네티',
+        address: '경기도 남양주시 순화궁로 249',
+        hours: '운영시간 변동 가능 (낮 시간 방문 추천)',
+        distance: '별내역 도보 6~7분',
+        badge: '☀️ 낮 시간대 방문 추천',
+        badgeClass: 'bg-amber-100 text-amber-700 px-2.5 py-0.5 rounded-full',
+        tags: ['#숨은보석', '#감성카페', '#낮티타임추천'],
+        reason: '아는 사람만 아는 숨은 보석 같은 감성 카페예요. 낮 시간대 햇살과 함께 여유로운 커피 타임을 즐겨보세요.',
+        mapQuery: '휘뻬흐네티 경기도 남양주시 순화궁로 249',
+        scores: { cafe: 'hip', walk: 'walk' }
+      },
+      {
+        id: 'gikcompany',
+        name: '긲컴퍼니',
+        address: '경기도 남양주시 별내중앙로 26',
+        hours: '매일 10:00 ~ 22:00 (방문 전 확인 권장)',
+        distance: '별내역 도보 4분',
+        badge: '✨ 감성 추천',
+        badgeClass: 'bg-roseLight text-roseMain px-2.5 py-0.5 rounded-full',
+        tags: ['#세련된인테리어', '#커피맛집', '#초역세권'],
+        reason: '감각적인 인테리어와 훌륭한 커피 맛이 어우러져 식사 후 깔끔하게 2차 티타임을 갖기 완벽한 공간이에요.',
+        mapQuery: '긲컴퍼니 경기도 남양주시 별내중앙로 26',
+        scores: { cafe: 'hip', walk: 'near' }
+      },
+      {
+        id: 'cafegonggang',
+        name: '카페공강',
+        address: '경기도 남양주시 별내중앙로 10',
+        hours: '매일 10:00 ~ 22:00',
+        distance: '별내역 도보 3분',
+        badge: '☕ 대화하기 좋은 곳',
+        badgeClass: 'bg-roseLight text-roseMain px-2.5 py-0.5 rounded-full',
+        tags: ['#편안한좌석', '#아늑한분위기', '#역바로앞'],
+        reason: '별내역 바로 앞에서 편안하고 아늑하게 앉아 도란도란 이야기를 이어가기 좋은 감성 카페예요.',
+        mapQuery: '카페공강 경기도 남양주시 별내중앙로 10',
+        scores: { cafe: 'cozy', walk: 'near' }
+      },
+      {
+        id: 'royaldebelle',
+        name: '로얄드벨',
+        address: '경기도 남양주시 별내동 975',
+        hours: '월~목 08:00~21:00 / 금~일 08:30~24:00',
+        distance: '별내역에서 산책하며 이동',
+        badge: '🍰 디저트 & 뷰',
+        badgeClass: 'bg-pink-100 text-pink-700 px-2.5 py-0.5 rounded-full',
+        tags: ['#넓은공간', '#디저트맛집', '#여유로운무드'],
+        reason: '트여 있는 쾌적한 공간에서 달콤한 디저트와 음료를 즐기며 여유롭게 시간을 보내기 좋아요.',
+        mapQuery: '로얄드벨 경기도 남양주시 별내동 975',
+        scores: { cafe: 'dessert', walk: 'walk' }
+      },
+      {
+        id: 'byeoldongne',
+        name: '별동네',
+        address: '경기도 남양주시 별내3로 324',
+        hours: '월~금 08:30~20:00 / 토 08:30~19:00 (일 휴무)',
+        distance: '별내역 인근 산책 코스',
+        badge: '★ 4.9 인기',
+        badgeClass: 'bg-amber-100 text-amber-700 px-2.5 py-0.5 rounded-full',
+        tags: ['#따뜻한감성', '#로컬인기', '#포근한티타임'],
+        reason: '평점이 매우 높은 별내의 아늑한 카페! 포근하고 따뜻한 분위기 속에서 차분히 대화하기 좋아요.',
+        mapQuery: '별동네 카페 경기도 남양주시 별내3로 324',
+        scores: { cafe: 'cozy', walk: 'walk' }
+      },
+      {
+        id: 'bonaribe',
+        name: '보나리베',
+        address: '경기도 남양주시 불암산로39번길 9-2',
+        hours: '매일 10:30 ~ 새벽 01:00 (금·토 03:00)',
+        distance: '별내 카페거리 인근',
+        badge: '🌙 늦은 밤까지',
+        badgeClass: 'bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full',
+        tags: ['#베이커리맛집', '#야간카페', '#별내카페거리'],
+        reason: '늦은 시간까지 열려 있어 저녁 식사 후에도 시간 걱정 없이 맛있는 디저트와 커피를 즐길 수 있어요.',
+        mapQuery: '보나리베 경기도 남양주시 불암산로39번길 9-2',
+        scores: { cafe: 'dessert', walk: 'walk' }
+      }
+    ];
+
+    // 4 Personality Flower Types
+    const FLOWER_TYPES = {
+      rose: {
+        title: '우아한 로즈형 🌹',
+        subtitle: '감성 다이닝 & 세련된 무드 러버',
+        desc: '우아하고 세련된 분위기 속에서 오붓하게 대화하며 맛있는 식사를 즐길 때 가장 만족하는 타입! 깔끔한 다이닝과 감각적인 카페 코스가 찰떡이에요.',
+        svg: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="60" r="54" fill="#FFF5F7"/><path d="M60 22C74 22 82 36 74 50C66 64 54 64 46 50C38 36 46 22 60 22Z" fill="#FF0745"/><path d="M96 48C100 60 88 72 74 70C60 68 56 56 66 46C76 36 92 36 96 48Z" fill="#FF5C85"/><path d="M84 92C74 100 60 92 56 78C52 64 64 56 76 62C88 68 94 84 84 92Z" fill="#FF0745"/><path d="M36 92C26 84 32 68 44 62C56 56 68 64 64 78C60 92 46 100 36 92Z" fill="#FF5C85"/><path d="M24 48C28 36 44 36 54 46C64 56 60 68 46 70C32 72 20 60 24 48Z" fill="#FF0745"/><circle cx="60" cy="60" r="12" fill="#FFE4EC"/><circle cx="60" cy="60" r="6" fill="#FF0745"/></svg>`
+      },
+      peony: {
+        title: '포근한 피오니형 🌸',
+        subtitle: '아늑한 대화 & 디저트 힐링러',
+        desc: '편안하고 따뜻한 공간에서 달콤한 디저트와 함께 소소한 이야기를 나눌 때 힐링되는 타입! 아늑하고 편안한 동선이 최고의 선택이에요.',
+        svg: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="60" r="54" fill="#FFF5F7"/><circle cx="60" cy="36" r="18" fill="#FF85A1"/><circle cx="82" cy="52" r="18" fill="#FF5C85"/><circle cx="74" cy="78" r="18" fill="#FF85A1"/><circle cx="46" cy="78" r="18" fill="#FF5C85"/><circle cx="38" cy="52" r="18" fill="#FF85A1"/><circle cx="60" cy="60" r="16" fill="#FFE4EC"/><circle cx="60" cy="60" r="9" fill="#FFB703"/></svg>`
+      },
+      daisy: {
+        title: '유쾌한 데이지형 🌼',
+        subtitle: '자연스러운 텐션 & 맛있는 한잔',
+        desc: '격식 차린 자리보다 은은한 활기 속에서 맛있는 음식을 나눠 먹으며 웃음이 터질 때 가장 즐거운 타입! 편안한 감성 이자카야·맛집이 딱이에요.',
+        svg: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="60" r="54" fill="#FFF5F7"/><g fill="#FFFFFF" stroke="#FF5C85" stroke-width="2"><ellipse cx="60" cy="30" rx="10" ry="18"/><ellipse cx="60" cy="90" rx="10" ry="18"/><ellipse cx="30" cy="60" rx="18" ry="10"/><ellipse cx="90" cy="60" rx="18" ry="10"/><ellipse cx="39" cy="39" rx="10" ry="16" transform="rotate(-45 39 39)"/><ellipse cx="81" cy="81" rx="10" ry="16" transform="rotate(-45 81 81)"/><ellipse cx="81" cy="39" rx="10" ry="16" transform="rotate(45 81 39)"/><ellipse cx="39" cy="81" rx="10" ry="16" transform="rotate(45 39 81)"/></g><circle cx="60" cy="60" r="14" fill="#FFB703"/></svg>`
+      },
+      ranunculus: {
+        title: '힙한 라넌큘러스형 🌺',
+        subtitle: '트렌디 감성 & 센스 만점 탐험가',
+        desc: '남들 다 가는 뻔한 곳보다 분위기 있고 감각적인 스팟을 좋아하는 타입! 세련된 요리주점이나 숨은 감성 카페에서 나만의 취향을 즐겨보세요.',
+        svg: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="60" r="54" fill="#FFF5F7"/><circle cx="60" cy="60" r="34" fill="#FF0745" fill-opacity="0.2"/><circle cx="60" cy="60" r="26" fill="#FF0745" fill-opacity="0.45"/><circle cx="60" cy="60" r="18" fill="#FF0745" fill-opacity="0.75"/><circle cx="60" cy="60" r="10" fill="#FF0745"/><circle cx="60" cy="60" r="4" fill="#FFE4EC"/></svg>`
+      }
+    };
+
+    // 5 Quiz Questions
+    const QUESTIONS = [
+      {
+        q: '오늘의 기분을 꽃으로 표현한다면?',
+        bloomText: '🌱 꽃봉오리가 맺혔어요',
+        options: [
+          { text: '🌹 우아하고 세련된 장미처럼, 감성적인 무드가 좋아', key: 'mood', value: 'rose' },
+          { text: '🌸 포근한 작약처럼, 아늑하고 편안한 시간이 좋아', key: 'mood', value: 'peony' },
+          { text: '🌼 발랄한 데이지처럼, 웃고 떠드는 유쾌한 분위기!', key: 'mood', value: 'daisy' },
+          { text: '🌺 힙한 라넌큘러스처럼, 센스 있는 트렌디한 공간!', key: 'mood', value: 'ranunculus' }
+        ]
+      },
+      {
+        q: '지금 더 끌리는 식사 메뉴 스타일은?',
+        bloomText: '🌷 꽃잎이 살짝 열렸어요',
+        options: [
+          { text: '🍝 파스타·브런치 같은 깔끔한 양식 & 다이닝', key: 'food', value: 'western' },
+          { text: '🍢 감성 일식·요리주점이나 숯불향 가득한 별미', key: 'food', value: 'asian' }
+        ]
+      },
+      {
+        q: '식사할 때 선호하는 공간의 분위기는?',
+        bloomText: '🌸 향기가 퍼지기 시작해요',
+        options: [
+          { text: '🕯️ 차분하고 조용해서 대화에 집중하기 좋은 곳', key: 'vibe', value: 'quiet' },
+          { text: '✨ 은은한 활기가 있어 어색하지 않고 편안한 곳', key: 'vibe', value: 'lively' }
+        ]
+      },
+      {
+        q: '식사 후 카페를 고를 때 가장 중요한 포인트는?',
+        bloomText: '🌺 거의 다 피어났어요!',
+        options: [
+          { text: '📸 인테리어가 감각적이고 숨은 보석 같은 힙한 카페', key: 'cafe', value: 'hip' },
+          { text: '🛋️ 좌석이 편하고 도란도란 오래 이야기하기 좋은 카페', key: 'cafe', value: 'cozy' },
+          { text: '🍰 달콤한 디저트와 넓은 공간에서 여유롭게 즐기는 카페', key: 'cafe', value: 'dessert' }
+        ]
+      },
+      {
+        q: '별내역에서 이동할 때 선호하는 동선은?',
+        bloomText: '💐 만개하기 직전이에요!',
+        options: [
+          { text: '🚇 역에서 나오자마자 도보 3~5분 초역세권이 최고!', key: 'walk', value: 'near' },
+          { text: '🌿 가볍게 동네 구경하며 5~10분 산책하는 것도 좋아', key: 'walk', value: 'walk' }
+        ]
+      }
+    ];
+
+    // ==================== 2. STATE ====================
+    let currentStep = 0;
+    let answers = {};
+    let currentResult = {
+      typeKey: 'rose',
+      restaurant: RESTAURANTS[0],
+      cafe: CAFES[1]
+    };
+    let activeMapTab = 'restaurant';
+    let toastTimer = null;
+
+    // ==================== 3. FALLING PETALS ====================
+    function createPetals() {
+      const container = document.getElementById('petal-container');
+      if (!container) return;
+      const petalCount = 16;
+      for (let i = 0; i < petalCount; i++) {
+        const petal = document.createElement('div');
+        petal.className = 'petal';
+        const size = 10 + Math.random() * 12;
+        petal.style.width = `${size}px`;
+        petal.style.height = `${size}px`;
+        petal.style.left = `${Math.random() * 100}%`;
+        petal.style.animationDuration = `${8 + Math.random() * 9}s`;
+        petal.style.animationDelay = `${Math.random() * 10}s`;
+        container.appendChild(petal);
+      }
+    }
+
+    // ==================== 4. VIEW MANAGEMENT ====================
+    function showView(viewName) {
+      ['intro', 'quiz', 'loading', 'result'].forEach((id) => {
+        const el = document.getElementById(`view-${id}`);
+        if (el) {
+          if (id === viewName) {
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== 5. QUIZ LOGIC ====================
+    function startQuiz() {
+      currentStep = 0;
+      answers = {};
+      showView('quiz');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const qObj = QUESTIONS[currentStep];
+      const total = QUESTIONS.length;
+
+      document.getElementById('quiz-step-label').textContent = `Q${currentStep + 1} / ${total}`;
+      document.getElementById('quiz-bloom-text').textContent = qObj.bloomText;
+      document.getElementById('quiz-progress-bar').style.width = `${((currentStep + 1) / total) * 100}%`;
+
+      for (let i = 0; i < total; i++) {
+        const icon = document.getElementById(`step-icon-${i}`);
+        if (icon) {
+          if (i <= currentStep) {
+            icon.classList.remove('opacity-35');
+            icon.classList.add('scale-110');
+          } else {
+            icon.classList.add('opacity-35');
+            icon.classList.remove('scale-110');
+          }
+        }
+      }
+
+      document.getElementById('quiz-question').textContent = qObj.q;
+
+      const optionsEl = document.getElementById('quiz-options');
+      optionsEl.innerHTML = '';
+
+      qObj.options.forEach((opt) => {
+        const btn = document.createElement('button');
+        const isSelected = answers[opt.key] === opt.value;
+        btn.className = `w-full text-left p-4 sm:p-5 rounded-2xl border-2 transition-all duration-200 active:scale-[0.98] font-medium text-sm sm:text-base flex items-center justify-between gap-3 ${
+          isSelected
+            ? 'border-roseMain bg-roseBg text-roseMain shadow-sm'
+            : 'border-roseLight/80 bg-white hover:border-roseSoft hover:bg-roseBg/50 text-gray-800'
+        }`;
+        btn.innerHTML = `
+          <span>${opt.text}</span>
+          <span class="text-roseSoft text-lg shrink-0">›</span>
+        `;
+        btn.onclick = () => selectOption(opt.key, opt.value);
+        optionsEl.appendChild(btn);
+      });
+
+      const prevBtn = document.getElementById('btn-prev');
+      if (currentStep === 0) {
+        prevBtn.classList.add('invisible');
+      } else {
+        prevBtn.classList.remove('invisible');
+      }
+    }
+
+    function selectOption(key, value) {
+      answers[key] = value;
+      if (currentStep < QUESTIONS.length - 1) {
+        currentStep++;
+        renderQuestion();
+      } else {
+        showView('loading');
+        setTimeout(() => {
+          calculateResult();
+          showView('result');
+          renderResult();
+        }, 950);
+      }
+    }
+
+    function prevQuestion() {
+      if (currentStep > 0) {
+        currentStep--;
+        renderQuestion();
+      }
+    }
+
+    function calculateResult() {
+      const moodType = answers.mood || 'rose';
+
+      // Score restaurants
+      let bestRes = RESTAURANTS[0];
+      let bestResScore = -1;
+      RESTAURANTS.forEach((res) => {
+        let score = 0;
+        if (res.scores.mood === moodType) score += 4;
+        if (res.scores.food === answers.food) score += 3;
+        if (res.scores.vibe === answers.vibe) score += 2;
+        if (res.scores.walk === answers.walk) score += 1.5;
+        if (score > bestResScore) {
+          bestResScore = score;
+          bestRes = res;
+        }
+      });
+
+      // Score cafes
+      let bestCafe = CAFES[0];
+      let bestCafeScore = -1;
+      CAFES.forEach((cafe) => {
+        let score = 0;
+        if (cafe.scores.cafe === answers.cafe) score += 4;
+        if (cafe.scores.walk === answers.walk) score += 2;
+        if (score > bestCafeScore) {
+          bestCafeScore = score;
+          bestCafe = cafe;
+        }
+      });
+
+      currentResult = {
+        typeKey: moodType,
+        restaurant: bestRes,
+        cafe: bestCafe
+      };
+    }
+
+    // ==================== 6. RENDER RESULT & MAP ====================
+    function renderResult() {
+      const fType = FLOWER_TYPES[currentResult.typeKey] || FLOWER_TYPES.rose;
+      const res = currentResult.restaurant;
+      const cafe = currentResult.cafe;
+
+      // Flower Type Hero
+      document.getElementById('result-svg').innerHTML = fType.svg;
+      document.getElementById('result-subtitle').textContent = fType.subtitle;
+      document.getElementById('result-title').textContent = fType.title;
+      document.getElementById('result-desc').textContent = fType.desc;
+
+      // 1st Course: Restaurant
+      document.getElementById('res-rating').textContent = res.rating;
+      document.getElementById('res-name').textContent = res.name;
+      document.getElementById('res-tags').innerHTML = res.tags
+        .map((t) => `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-roseLight/70 text-roseMain">${t}</span>`)
+        .join('');
+      document.getElementById('res-reason').textContent = res.reason;
+      document.getElementById('res-address').textContent = res.address;
+      document.getElementById('res-hours').textContent = res.hours;
+      document.getElementById('res-distance').textContent = res.distance;
+      document.getElementById('res-map-link').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(res.mapQuery)}`;
+
+      // 2nd Course: Cafe
+      const cafeBadgeEl = document.getElementById('cafe-badge');
+      cafeBadgeEl.textContent = cafe.badge;
+      cafeBadgeEl.className = `text-xs font-semibold ${cafe.badgeClass}`;
+      document.getElementById('cafe-name').textContent = cafe.name;
+      document.getElementById('cafe-tags').innerHTML = cafe.tags
+        .map((t) => `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-roseLight/70 text-roseMain">${t}</span>`)
+        .join('');
+      document.getElementById('cafe-reason').textContent = cafe.reason;
+      document.getElementById('cafe-address').textContent = cafe.address;
+      document.getElementById('cafe-hours').textContent = cafe.hours;
+      document.getElementById('cafe-distance').textContent = cafe.distance;
+      document.getElementById('cafe-map-link').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cafe.mapQuery)}`;
+
+      // Initialize Map Tab
+      switchMapTab('restaurant', false);
+    }
+
+    function switchMapTab(tab, shouldScroll = true) {
+      activeMapTab = tab;
+
+      const tabs = ['restaurant', 'cafe', 'station'];
+      tabs.forEach((t) => {
+        const btn = document.getElementById(`tab-${t}`);
+        if (!btn) return;
+        if (t === tab) {
+          btn.className = 'flex-1 sm:flex-none text-xs font-semibold px-3 py-2 rounded-lg transition-all bg-roseMain text-white shadow-sm';
+        } else {
+          btn.className = 'flex-1 sm:flex-none text-xs font-semibold px-3 py-2 rounded-lg transition-all text-gray-500 hover:text-roseMain';
+        }
+      });
+
+      let query = '';
+      let caption = '';
+      if (tab === 'restaurant') {
+        query = currentResult.restaurant.mapQuery;
+        caption = `🍽️ 1차 추천 식당: ${currentResult.restaurant.name} (${currentResult.restaurant.address})`;
+      } else if (tab === 'cafe') {
+        query = currentResult.cafe.mapQuery;
+        caption = `☕ 2차 추천 카페: ${currentResult.cafe.name} (${currentResult.cafe.address})`;
+      } else {
+        query = '별내역 경기도 남양주시 별내동';
+        caption = '🚇 별내역(8호선·경춘선) 기준으로 주변 동선을 확인해 보세요!';
+      }
+
+      const iframe = document.getElementById('google-map-iframe');
+      iframe.src = `https://maps.google.com/maps?q=${encodeURIComponent(query)}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+      document.getElementById('map-caption').textContent = caption;
+
+      if (shouldScroll) {
+        const mapSection = document.getElementById('map-section');
+        if (mapSection) {
+          mapSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+
+    // ==================== 7. ALL PLACES MODAL ====================
+    function openAllPlacesModal() {
+      const modal = document.getElementById('modal-places');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderModalList('restaurant');
+    }
+
+    function closeAllPlacesModal() {
+      const modal = document.getElementById('modal-places');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderModalList(category) {
+      const tabRes = document.getElementById('modal-tab-res');
+      const tabCafe = document.getElementById('modal-tab-cafe');
+      const body = document.getElementById('modal-list-body');
+
+      if (category === 'restaurant') {
+        tabRes.className = 'pb-2.5 border-b-2 border-roseMain text-roseMain';
+        tabCafe.className = 'pb-2.5 border-b-2 border-transparent text-gray-400 hover:text-gray-600';
+      } else {
+        tabCafe.className = 'pb-2.5 border-b-2 border-roseMain text-roseMain';
+        tabRes.className = 'pb-2.5 border-b-2 border-transparent text-gray-400 hover:text-gray-600';
+      }
+
+      const items = category === 'restaurant' ? RESTAURANTS : CAFES;
+      const selectedId = category === 'restaurant' ? currentResult.restaurant.id : currentResult.cafe.id;
+
+      body.innerHTML = items
+        .map((item) => {
+          const isCurrent = item.id === selectedId;
+          return `
+            <div
+              onclick="selectCustomPlace('${category}', '${item.id}')"
+              class="p-4 rounded-2xl border-2 cursor-pointer transition-all ${
+                isCurrent
+                  ? 'border-roseMain bg-roseBg/70'
+                  : 'border-roseLight/70 hover:border-roseSoft bg-white'
+              }"
+            >
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <h4 class="font-title font-bold text-base text-gray-900">${item.name}</h4>
+                <span class="text-xs font-semibold ${isCurrent ? 'text-roseMain' : 'text-gray-400'}">
+                  ${isCurrent ? '✓ 현재 선택됨' : '선택하기 →'}
+                </span>
+              </div>
+              <p class="text-xs text-gray-500 mb-2">${item.address} · ${item.distance}</p>
+              <div class="flex flex-wrap gap-1">
+                ${item.tags.map((t) => `<span class="text-[11px] px-2 py-0.5 rounded-full bg-roseLight/60 text-roseMain">${t}</span>`).join('')}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function selectCustomPlace(category, id) {
+      if (category === 'restaurant') {
+        const found = RESTAURANTS.find((r) => r.id === id);
+        if (found) currentResult.restaurant = found;
+      } else {
+        const found = CAFES.find((c) => c.id === id);
+        if (found) currentResult.cafe = found;
+      }
+      renderResult();
+      closeAllPlacesModal();
+      switchMapTab(category, true);
+      showToast(category === 'restaurant' ? '1차 식당 코스가 변경되었어요! 🍽️' : '2차 카페 코스가 변경되었어요! ☕');
+    }
+
+    // ==================== 8. SHARE & CLIPBOARD ====================
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      msgEl.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    function copyToClipboard(text, successMsg) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast(successMsg);
+      } catch (err) {
+        showToast('복사에 실패했어요. 직접 선택해서 복사해 주세요.');
+      }
+    }
+
+    function copyResultText() {
+      const fType = FLOWER_TYPES[currentResult.typeKey] || FLOWER_TYPES.rose;
+      const text = `🌸 별내역 취향 찾기 테스트 결과!\n\n💐 나의 꽃 유형: ${fType.title}\n🍽️ 1차 추천 식당: ${currentResult.restaurant.name}\n☕ 2차 추천 카페: ${currentResult.cafe.name}\n\n별내역에서 기분 좋은 식사와 티타임 어때요? ✨`;
+      copyToClipboard(text, '결과 텍스트가 복사되었어요! 카톡에 붙여넣어 보세요 💬');
+    }
+
+    function copyResultLink() {
+      const baseUrl = window.location.origin + window.location.pathname;
+      const shareUrl = `${baseUrl}?type=${currentResult.typeKey}&r=${currentResult.restaurant.id}&c=${currentResult.cafe.id}`;
+      copyToClipboard(shareUrl, '결과 링크가 복사되었어요! 함께 볼 분께 공유해보세요 🔗');
+    }
+
+    function restartQuiz() {
+      try {
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      } catch (e) {}
+      const restartBtn = document.getElementById('btn-restart');
+      if (restartBtn) restartBtn.textContent = '🔄 다시 테스트하기';
+      showView('intro');
+    }
+
+    // ==================== 9. INITIALIZATION ====================
+    function initFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const typeParam = params.get('type');
+        const resParam = params.get('r');
+        const cafeParam = params.get('c');
+
+        if (typeParam && FLOWER_TYPES[typeParam] && resParam && cafeParam) {
+          const foundRes = RESTAURANTS.find((r) => r.id === resParam);
+          const foundCafe = CAFES.find((c) => c.id === cafeParam);
+          if (foundRes && foundCafe) {
+            currentResult = {
+              typeKey: typeParam,
+              restaurant: foundRes,
+              cafe: foundCafe
+            };
+            const restartBtn = document.getElementById('btn-restart');
+            if (restartBtn) restartBtn.textContent = '🌸 나도 테스트 해보기';
+            showView('result');
+            renderResult();
+          }
+        }
+      } catch (e) {
+        // Fallback to intro view
+      }
+    }
+
+    // Close modal when clicking backdrop
+    document.getElementById('modal-places').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-places') {
+        closeAllPlacesModal();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      createPetals();
+      initFromUrl();
+    });
+  </script>
+</body>
+</html>
